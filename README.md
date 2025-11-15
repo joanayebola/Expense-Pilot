@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+ExpensePilot is a fully interactive personal finance dashboard built with Next.js. It includes transaction tracking, editable entries, category management, multi-currency support, analytics charts, and monthly summaries, all persisted in localStorage 
+
+## Features
+
+- **Transaction Tracking**: Add, edit, and delete transactions.
+- **Category Management**: Create, edit, and delete categories.
+- **Multi-Currency Support**: Add transactions in different currencies.
+- **Analytics Charts**: Visualize your spending with charts.
+- **Monthly Summaries**: View your spending by month.
+
+## Technologies Used
+- Next.js
+- Bootstrap
+- Chart.js
+- LocalStorage
 
 ## Getting Started
 
-First, run the development server:
+1. Clone the repository
+2. Install dependencies
+3. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Usage
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Add transactions to track your spending.
+- Create categories to organize your transactions.
+- Use the analytics charts to visualize your spending.
+- View your spending by month in the monthly summaries.
 
-## Learn More
+## Contributing
 
-To learn more about Next.js, take a look at the following resources:
+1. Fork the repository
+2. Create a new branch
+3. Make your changes and commit them
+4. Push your changes to your fork
+5. Create a pull request
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

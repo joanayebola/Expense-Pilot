@@ -1,66 +1,132 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
 
-export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+import { useMemo, useState } from 'react';
+import AddTransaction from './Components/AddTransaction';
+import TransactionList from './Components/TransactionList';
+import Filters from './Components/Filters';
+import SummaryCards from './Components/SummaryCards';
+import ExpenseChart from './Components/ExpenseChart';
+import { useExpenseStore } from './Components/useExpenseStore';
+
+export default function ExpenseTracker() {
+  const {
+    loaded,
+    expenses,
+    setExpenses,
+    categories,
+    setCategories,
+  } = useExpenseStore();
+
+  const [filters, setFilters] = useState({
+    search: '',
+    type: 'all',
+    month: 'all',
+    category: 'all',
+  });
+
+  if (!loaded) {
+    return (
+      <main className="container-xl app-shell py-4">
+        <p>Loading data…</p>
       </main>
-    </div>
+    );
+  }
+
+  // Add transaction
+  const addExpense = (tx) => {
+    setExpenses((prev) => [
+      ...prev,
+      {
+        ...tx,
+        id: crypto.randomUUID ? crypto.randomUUID() : Date.now(),
+      },
+    ]);
+  };
+
+  // Remove transaction
+  const removeExpense = (id) => {
+    setExpenses((prev) => prev.filter((e) => e.id !== id));
+  };
+
+  // Totals
+  const { balance, totalIncome, totalExpense } = useMemo(() => {
+    const income = expenses
+      .filter((e) => e.type === 'income')
+      .reduce((sum, e) => sum + e.amount, 0);
+    const expense = expenses
+      .filter((e) => e.type === 'expense')
+      .reduce((sum, e) => sum + e.amount, 0);
+
+    return {
+      balance: income - expense,
+      totalIncome: income,
+      totalExpense: expense,
+    };
+  }, [expenses]);
+
+  // Filtered results
+  const filteredExpenses = useMemo(() => {
+    return expenses.filter((e) => {
+      if (
+        filters.search &&
+        !e.description.toLowerCase().includes(filters.search.toLowerCase())
+      ) return false;
+
+      if (filters.type !== 'all' && e.type !== filters.type) return false;
+
+      if (filters.category !== 'all' && e.category !== filters.category)
+        return false;
+
+      if (filters.month !== 'all') {
+        const txMonth = e.date?.slice(0, 7);
+        if (txMonth !== filters.month) return false;
+      }
+
+      return true;
+    });
+  }, [expenses, filters]);
+
+  return (
+    <main className="container-xl app-shell py-4">
+
+
+      {/* Summary Cards */}
+      <SummaryCards
+        balance={balance}
+        totalIncome={totalIncome}
+        totalExpense={totalExpense}
+      />
+
+      <div className="row g-4 mt-1">
+        {/* LEFT: Add Form */}
+        <div className="col-lg-4">
+          <AddTransaction
+            onAdd={addExpense}
+            categories={categories}
+            setCategories={setCategories}
+          />
+        </div>
+
+        {/* RIGHT: Filters + List + Chart */}
+        <div className="col-lg-8 d-flex flex-column gap-3">
+          <Filters
+            filters={filters}
+            setFilters={setFilters}
+            categories={categories}
+            expenses={expenses}
+          />
+
+          <TransactionList
+            expenses={filteredExpenses}
+            removeExpense={removeExpense}
+            categories={categories}
+            setCategories={setCategories}
+          />
+
+          {/* Chart uses ALL data */}
+          <ExpenseChart expenses={expenses} />
+        </div>
+      </div>
+    </main>
   );
 }
